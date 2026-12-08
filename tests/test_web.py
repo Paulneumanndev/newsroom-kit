@@ -42,3 +42,20 @@ def test_publication_for_article_site():
     a = art.Article(url="https://www.news-site.org/2026/x/", title="t", image="https://cdn.news-site.org/i.jpg")
     pub = web.publication_for(a)
     assert pub.domain == "news-site.org" and pub.owns(a.url) and pub.image_host == "cdn.news-site.org"
+
+
+def test_wsgi_app_static_and_traversal():
+    import io
+    from newsroom_kit.web import app
+    seen = {}
+    def start(status, headers):
+        seen["status"] = status
+    body = b"".join(app({"REQUEST_METHOD": "GET", "PATH_INFO": "/"}, start))
+    assert seen["status"] == "200 OK" and b"newsroom-kit" in body
+    app({"REQUEST_METHOD": "GET", "PATH_INFO": "/../pyproject.toml"}, start)
+    assert seen["status"] == "404 Not Found"
+    app({"REQUEST_METHOD": "GET", "PATH_INFO": "/api/run"}, start)
+    assert seen["status"].startswith("405")
+    out = b"".join(app({"REQUEST_METHOD": "POST", "PATH_INFO": "/api/run", "CONTENT_LENGTH": "2",
+                        "wsgi.input": io.BytesIO(b"{}")}, start))
+    assert b"error" in out

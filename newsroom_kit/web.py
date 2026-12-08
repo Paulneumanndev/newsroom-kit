@@ -161,6 +161,48 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, target.read_bytes(), self.TYPES[target.suffix])
 
 
+SECURITY_HEADERS = [
+    ("X-Content-Type-Options", "nosniff"),
+    ("Referrer-Policy", "no-referrer"),
+    ("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+     "img-src * data:; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"),
+]
+
+
+def app(environ, start_response):
+    """WSGI entry point for hosting (Vercel and any WSGI server): /api/run plus the static page."""
+    method, path = environ.get("REQUEST_METHOD", "GET"), environ.get("PATH_INFO", "/")
+
+    def reply(code: int, body: bytes, ctype: str):
+        status = {200: "200 OK", 400: "400 Bad Request", 404: "404 Not Found", 405: "405 Method Not Allowed",
+                  413: "413 Payload Too Large", 429: "429 Too Many Requests"}.get(code, f"{code} Error")
+        start_response(status, [("Content-Type", ctype), ("Content-Length", str(len(body))), *SECURITY_HEADERS])
+        return [body]
+
+    if path.startswith("/api/run"):
+        if method != "POST":
+            return reply(405, b"POST only", "text/plain")
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+        if length > 10_000:
+            return reply(413, b'{"error":"Request too large"}', "application/json")
+        try:
+            payload = json.loads(environ["wsgi.input"].read(length) or b"{}")
+        except ValueError:
+            payload = {}
+        ip = (environ.get("HTTP_X_FORWARDED_FOR") or environ.get("REMOTE_ADDR") or "").split(",")[0].strip()
+        code, data = run(payload if isinstance(payload, dict) else {}, ip)
+        return reply(code, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+    if method not in ("GET", "HEAD"):
+        return reply(405, b"not allowed", "text/plain")
+    root = Handler.static_root.resolve()
+    target = (root / (path.lstrip("/") or "index.html")).resolve()
+    if target.is_dir():
+        target = target / "index.html"
+    if root not in target.parents or not target.is_file() or target.suffix not in Handler.TYPES:
+        return reply(404, b"not found", "text/plain")
+    return reply(200, target.read_bytes(), Handler.TYPES[target.suffix])
+
+
 def serve(port: int = 8787) -> None:
     print(f"newsroom-kit demo on http://localhost:{port}  (AI drafting: {'on' if os.environ.get('DEMO_AI_ENABLED') == '1' else 'off'})")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

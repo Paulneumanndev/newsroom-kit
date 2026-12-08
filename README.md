@@ -53,7 +53,7 @@ Configure your publication in a TOML file (name, domain, colors, email service, 
 
 ## Web demo
 
-`public/index.html` + `api/run.py`: paste a URL, see the newsletter preview, the pre-send checks and (optionally) grounded community drafts.
+`public/index.html` + `app.py` (a WSGI app, see `newsroom_kit/web.py`): paste a URL, see the newsletter preview, the pre-send checks and (optionally) grounded community drafts.
 
 ```bash
 python -m newsroom_kit.web                       # http://localhost:8787, AI drafting off

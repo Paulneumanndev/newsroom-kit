@@ -1,11 +1,4 @@
 {
-  "outputDirectory": "public",
-  "functions": {
-    "api/run.py": {
-      "maxDuration": 60,
-      "includeFiles": "newsroom_kit/**"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
