@@ -1,5 +1,7 @@
 # newsroom-kit
 
+[![tests](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Distribute a published article to a newsletter and to online communities, with the editorial guardrails a small newsroom needs and big tools leave out.
 
 Built from the day-to-day workflow of a small bilingual online magazine that runs its own newsletter, social channels and server. Every rule in here exists because something went wrong once.
