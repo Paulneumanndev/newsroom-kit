@@ -150,7 +150,9 @@ class Handler(BaseHTTPRequestHandler):
              ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon"}
 
     def do_GET(self):
-        """Local dev only (Vercel serves public/ itself). Never leaves the public folder."""
+        """Local dev server. Never leaves the public folder."""
+        if self.path == "/api/status":
+            return self._send(200, json.dumps({"ai": os.environ.get("DEMO_AI_ENABLED") == "1"}).encode(), "application/json")
         name = self.path.split("?", 1)[0].lstrip("/") or "index.html"
         root = self.static_root.resolve()
         target = (root / name).resolve()
@@ -179,6 +181,8 @@ def app(environ, start_response):
         start_response(status, [("Content-Type", ctype), ("Content-Length", str(len(body))), *SECURITY_HEADERS])
         return [body]
 
+    if path == "/api/status":
+        return reply(200, json.dumps({"ai": os.environ.get("DEMO_AI_ENABLED") == "1"}).encode(), "application/json")
     if path.startswith("/api/run"):
         if method != "POST":
             return reply(405, b"POST only", "text/plain")

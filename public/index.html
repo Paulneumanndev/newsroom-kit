@@ -32,7 +32,7 @@
           </div>
           <p class="helper" id="status" role="status" aria-live="polite"></p>
         </div>
-        <label class="check"><input type="checkbox" id="ai"> <span>Also draft community posts with Claude, each one verified against the article</span></label>
+        <label class="check" id="ai-row"><input type="checkbox" id="ai"> <span>Also draft community posts with Claude, each one verified against the article</span></label>
         <p class="helper samples">No link at hand? <button class="sample" type="button" data-url="https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/">Use a WordPress release post</button></p>
       </form>
     </div>
@@ -115,6 +115,12 @@ function drawChecks(problems) {
   }
 }
 drawChecks(null);
+fetch("/api/status").then(r => r.json()).then(s => {
+  if (!s.ai) {
+    $("ai-row").hidden = true;
+    $("posts").innerHTML = `<p class="note">AI drafting is switched off in this public demo. Run it locally with your own key to see drafts whose quotes are checked against the article.</p>`;
+  }
+}).catch(() => {});
 
 document.querySelectorAll(".sample").forEach(b => b.addEventListener("click", () => { $("url").value = b.dataset.url; $("f").requestSubmit(); }));
 
