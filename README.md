@@ -1,6 +1,6 @@
 # newsroom-kit
 
-[![tests](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![PyPI](https://img.shields.io/pypi/v/newsroom-kit)](https://pypi.org/project/newsroom-kit/) [![tests](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/Paulneumanndev/newsroom-kit/actions/workflows/tests.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Distribute a published article to a newsletter and to online communities, with the editorial guardrails a small newsroom needs and big tools leave out.
 
