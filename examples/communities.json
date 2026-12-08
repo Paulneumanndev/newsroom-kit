@@ -1,0 +1,9 @@
+{
+  "_note": "rules_checked = date a human last read the community rules (null = never). Fill in after reading them.",
+  "communities": [
+    {"name": "journalism", "language": "en", "topics": ["media", "press freedom"], "kind": "link", "risk": "medium", "rules_checked": null, "notes": ""},
+    {"name": "privacy", "language": "en", "topics": ["surveillance", "technology"], "kind": "both", "risk": "medium", "rules_checked": null, "notes": ""},
+    {"name": "geopolitics", "language": "en", "topics": ["international"], "kind": "link", "risk": "high", "rules_checked": null, "notes": "Requires a submission statement as first comment."},
+    {"name": "de", "language": "de", "topics": ["inland"], "kind": "link", "risk": "high", "rules_checked": null, "notes": "Very large, self-promotion removed quickly."}
+  ]
+}

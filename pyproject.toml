@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "newsroom-kit"
+version = "0.1.0"
+description = "Distribute a published article to a newsletter and online communities, with editorial guardrails and optional grounded AI drafting."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Paul Neumann" }]
+keywords = ["newsletter", "email", "newsroom", "journalism", "llm", "claude", "anthropic", "grounding", "fact-checking", "gdpr", "phplist", "mailchimp", "listmonk", "reddit", "editorial"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Communications :: Email",
+  "Topic :: Text Processing :: Markup :: HTML",
+  "Intended Audience :: Developers",
+]
+dependencies = ["certifi"]
+
+[project.urls]
+Homepage = "https://github.com/Paulneumanndev/newsroom-kit"
+Source = "https://github.com/Paulneumanndev/newsroom-kit"
+Issues = "https://github.com/Paulneumanndev/newsroom-kit/issues"
+
+[project.optional-dependencies]
+ai = ["anthropic"]
+dev = ["pytest"]
+
+[project.scripts]
+newsroom = "newsroom_kit.cli:main"
+
+[tool.setuptools]
+packages = ["newsroom_kit"]
+
+[tool.setuptools.package-data]
+newsroom_kit = ["templates/*.html"]

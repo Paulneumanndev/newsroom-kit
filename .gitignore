@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.venv/
+out/
+post_history.csv
+.env
+*cookie*
+*COOKIE*

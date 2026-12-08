@@ -1,0 +1,18 @@
+# Publication settings. Copy and adapt.
+[publication]
+name = "Example Review"
+domain = "example.org"
+home_url = "https://example.org/"
+theme = "paper"           # paper | broadsheet | signal | dusk | letter
+# accent = "#0f6e6a"      # optional brand colour
+esp = "phplist"            # phplist | mailchimp | listmonk
+image_host = "news.example.org"
+privacy_url = "https://example.org/privacy/"
+imprint_url = "https://example.org/imprint/"
+
+[publication.note]
+en = "Reply to this email. We read everything and we answer."
+
+[publication.disclosure]
+en = "Disclosure: I'm one of the editors."
+de = "Offenlegung: Ich gehöre zur Redaktion."

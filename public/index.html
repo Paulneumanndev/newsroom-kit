@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>newsroom-kit: newsletter builder with pre-send checks and grounded AI drafts</title>
+<meta name="description" content="Open-source newsletter builder for small newsrooms. Paste an article link to get a privacy-safe email, automatic pre-send checks and AI community drafts verified against the source.">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="preload" href="./fonts/epilogue-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container">
+    <a class="wordmark" href="./">newsroom-kit</a>
+    <a class="btn btn--small" id="repo" href="https://github.com/Paulneumanndev/newsroom-kit">Source on GitHub</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div>
+      <h1 id="hero-title">Check every send before it ships.</h1>
+      <p class="lead">Paste an article link to get a checked newsletter and drafts.</p>
+      <form class="runner" id="f" novalidate>
+        <div class="field">
+          <label for="url">Published article</label>
+          <div class="runner__row">
+            <input class="input" type="url" id="url" name="url" placeholder="https://example.org/2026/your-story/" required autocomplete="url" inputmode="url" aria-describedby="status">
+            <button class="btn btn--primary" id="go" type="submit">Run checks</button>
+          </div>
+          <p class="helper" id="status" role="status" aria-live="polite"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="ai"> <span>Also draft community posts with Claude, each one verified against the article</span></label>
+        <p class="helper samples">No link at hand? <button class="sample" type="button" data-url="https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/">Use a WordPress release post</button></p>
+      </form>
+    </div>
+
+    <div class="board">
+      <h2>Before anything goes out</h2>
+      <ul class="ruled" id="checks" aria-live="polite"></ul>
+      <p class="board__caption" id="checks-caption">Waiting for an article.</p>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results" aria-labelledby="results-title" hidden>
+  <div class="container">
+    <div>
+      <h2 id="results-title">The newsletter</h2>
+      <fieldset class="styles" id="styles"><legend>Email style</legend></fieldset>
+      <p class="style__note" id="style-note"></p>
+      <div class="mailbox">
+        <div class="mailbox__subject"><b>Subject</b> <span id="subject"></span></div>
+        <iframe id="frame" title="Newsletter preview" sandbox=""></iframe>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Source</h3>
+        <div class="source" id="meta"></div>
+      </div>
+      <div class="panel">
+        <h3>Community drafts</h3>
+        <div id="posts"><p class="note">Tick the Claude option and run again for up to three drafts. A draft whose quotes are not in the article is thrown out.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="steps-title">
+  <div class="container">
+    <h2 id="steps-title">Three steps, and nothing posts itself.</h2>
+    <ol>
+      <li><span class="numeral">1</span><h3>Read the article</h3><p>WordPress through its public API, any other site through its article markup.</p></li>
+      <li><span class="numeral">2</span><h3>Fail the build</h3><p>No tracking, no foreign fonts or images, no broken merge tags, a working unsubscribe link.</p></li>
+      <li><span class="numeral">3</span><h3>Quote or drop</h3><p>Claude cites the sentences behind each draft. Quotes the tool cannot find get the draft rejected.</p></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p>MIT licensed. Articles are read once to build this page and never stored.</p>
+    <nav aria-label="Legal"><a href="./privacy.html">Privacy</a><a href="./imprint.html">Imprint</a></nav>
+  </div>
+</footer>
+
+<script>
+const CHECKS = [
+  ["Template", "PLACEHOLDER"],
+  ["Merge tags your email service knows", "merge tag"],
+  ["Unsubscribe link", "unsubscribe"],
+  ["No empty links", "empty link"],
+  ["No Google Fonts", "Google Fonts"],
+  ["Images from your own host", "third-party host"],
+  ["Buttons point to your domain", "article URL"],
+  ["Calm subject line", "exclamation"],
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mailHtml = html => html.replaceAll("[UNSUBSCRIBEURL]", "#").replaceAll("[PREFERENCESURL]", "#");
+
+function drawChecks(problems) {
+  $("checks").innerHTML = CHECKS.map(([name, key]) => {
+    const hit = problems && problems.find(p => p.includes(key));
+    const tag = !problems ? `<span class="tag tag--wait">Waiting</span>` : hit ? `<span class="tag tag--out">Fails</span>` : `<span class="tag tag--in">Passes</span>`;
+    return `<li><span><span class="ruled__name">${esc(name)}</span>${hit ? `<span class="ruled__why">${esc(hit)}</span>` : ""}</span>${tag}</li>`;
+  }).join("");
+  if (problems) {
+    const failed = problems.length;
+    $("checks-caption").textContent = failed ? `${failed} of ${CHECKS.length} need a fix before sending.` : `All ${CHECKS.length} pass. Safe to send.`;
+  }
+}
+drawChecks(null);
+
+document.querySelectorAll(".sample").forEach(b => b.addEventListener("click", () => { $("url").value = b.dataset.url; $("f").requestSubmit(); }));
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const url = $("url");
+  if (!url.value.trim() || !url.checkValidity()) {
+    url.setAttribute("aria-invalid", "true");
+    $("status").className = "helper helper--error";
+    $("status").textContent = "Enter the full link, starting with https://";
+    url.focus();
+    return;
+  }
+  url.removeAttribute("aria-invalid");
+  const ai = $("ai").checked;
+  $("go").disabled = true;
+  $("status").className = "helper";
+  $("status").textContent = ai ? "Reading the article and asking Claude. Up to a minute." : "Reading the article.";
+  try {
+    const r = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({url: url.value, ai})});
+    const data = await r.json().catch(() => ({error: "The server sent no readable answer. Try again in a moment."}));
+    if (!r.ok || data.error) throw new Error(data.error || `The server answered ${r.status}. Try again in a moment.`);
+    render(data);
+    $("status").textContent = "";
+  } catch (err) {
+    url.setAttribute("aria-invalid", "true");
+    $("status").className = "helper helper--error";
+    $("status").textContent = err.message;
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+function render(d) {
+  const a = d.article, nl = d.newsletter;
+  drawChecks(nl.problems);
+  $("subject").textContent = nl.subject;
+  $("styles").innerHTML = `<legend>Email style</legend>` + d.themes.map(t => `
+    <div class="style"><input type="radio" name="style" id="style-${esc(t.slug)}" value="${esc(t.slug)}" ${t.slug === d.theme ? "checked" : ""}>
+    <label for="style-${esc(t.slug)}"><span class="swatch" aria-hidden="true">${t.swatch.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>${esc(t.label)}</label></div>`).join("");
+  const show = slug => {
+    const t = d.themes.find(x => x.slug === slug);
+    $("frame").srcdoc = mailHtml(t.html);
+    $("style-note").textContent = t.description;
+  };
+  $("styles").onchange = e => show(e.target.value);
+  show(d.theme);
+  $("meta").innerHTML = `<strong>${esc(a.title)}</strong>
+    <span>${a.paragraphs.length} paragraphs, language ${esc(a.language || "unknown")}${a.categories.length ? `, filed under ${esc(a.categories.join(", "))}` : ""}</span>
+    ${Object.keys(a.translations).length ? `<span>Also in ${Object.keys(a.translations).map(esc).join(", ")}</span>` : ""}
+    <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.url)}</a>`;
+  renderPosts(d.posts);
+  $("results").hidden = false;
+  $("results").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+
+function renderPosts(p) {
+  if (!p) return;
+  if (p.skipped) { $("posts").innerHTML = `<p class="note">${esc(p.skipped)}</p>`; return; }
+  const rows = (items, cls, word) => items.map(i => `<li><span>${esc(i)}</span><span class="tag ${cls}">${word}</span></li>`).join("");
+  const drafts = p.drafts.map(x => `<article class="draft">
+      <div class="draft__where"><span class="tag tag--on">r/${esc(x.community)}</span><span>${x.kind === "text" ? "Text post" : "Link post"}</span></div>
+      <p class="draft__title">${esc(x.title)}</p>
+      ${x.text ? `<p class="draft__text">${esc(x.text)}</p>` : ""}${x.comment ? `<p class="draft__text">${esc(x.comment)}</p>` : ""}
+      <figure class="quote"><figcaption>Found in the article</figcaption>${x.evidence.map(esc).join("<br>")}</figure>
+      <p><a href="${esc(x.submit_url)}" target="_blank" rel="noopener noreferrer">Open the submit form</a></p>
+    </article>`).join("");
+  const notes = rows(p.rejected, "tag--out", "Dropped") + rows(p.errors, "tag--out", "Blocked") + rows(p.warnings, "tag--wait", "Check");
+  $("posts").innerHTML = `<div class="ruled-top">${drafts || `<p class="note">No draft passed the quote check.</p>`}</div>`
+    + (notes ? `<ul class="ruled ruled--gap">${notes}</ul>` : "");
+}
+</script>
+</body>
+</html>
