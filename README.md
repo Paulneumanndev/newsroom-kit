@@ -64,6 +64,11 @@ Deploy: import the repo in Vercel, set `ANTHROPIC_API_KEY` and `DEMO_AI_ENABLED=
 
 Because the demo fetches URLs typed by strangers, it only reaches public hosts: localhost, private networks and cloud metadata addresses are refused, including after redirects (SSRF protection), and pages over 3 MB are dropped.
 
+## Related
+
+- [misquote](https://github.com/Paulneumanndev/misquote): checks quotations against their sources.
+- [numcheck](https://github.com/Paulneumanndev/numcheck): checks figures against their sources.
+
 ## Design choices
 
 - **Humans publish.** The tool prepares and checks; sending and posting stay manual. Platforms ban automated self-promotion, and readers notice it.
