@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://newsroom-kit.vercel.app/sitemap.xml
